@@ -198,7 +198,7 @@ void app_main(void)
                 if (last_nerf_x != nerf_x || last_nerf_a != nerf_a)
                 {
                     frame.data.nerf_pos.x = nerf_x;
-                    frame.data.nerf_pos.a = -nerf_a;
+                    frame.data.nerf_pos.a = nerf_a;
                     frame.command = Command::NerfPosition;
                     last_nerf_x = nerf_x;
                     last_nerf_a = nerf_a;
