@@ -97,8 +97,10 @@ void app_main(void)
     int64_t delay_samples[NOF_DELAY_SAMPLES];
     int actual_delay_samples = 0;
 
+    const int NERF_A_SCALE = 10;
     const int NERF_X_SCALE = 10;
-
+    const int NERF_MAX_X = 180;
+    
     display.clear();
     display.set_status("Ready");
     int count = 90;
@@ -117,10 +119,9 @@ void app_main(void)
             continue;
         }
         const auto left_x = read_stick(0, initial);
-        const auto left_y = read_stick(1, initial);
         if (abs(left_x) > 0.1)
         {
-            const int step = int(abs(left_x) * NERF_X_SCALE);
+            const int step = int(abs(left_x) * NERF_A_SCALE);
             if (left_x < 0)
                 if (nerf_a > std::numeric_limits<int32_t>::min() + step)
                     nerf_a -= step;
@@ -132,6 +133,22 @@ void app_main(void)
                 else
                     printf("Nerf A reached maximum\n");
             printf("Nerf A %" PRIi32 "\n", nerf_a);
+        }
+        const auto left_y = read_stick(1, initial);
+        if (abs(left_y) > 0.1)
+        {
+            const int step = int(abs(left_y) * NERF_X_SCALE);
+            if (left_y < 0)
+                if (nerf_x > step)
+                    nerf_x -= step;
+                else
+                    printf("Nerf X reached minimum\n");
+            else
+                if (nerf_x < NERF_MAX_X)
+                    nerf_x += step;
+                else
+                    printf("Nerf X reached maximum\n");
+            printf("Nerf X %d\n", nerf_x);
         }
                 
         
