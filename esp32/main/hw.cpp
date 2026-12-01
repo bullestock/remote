@@ -207,9 +207,7 @@ bool check(float value)
 
 bool check(const ForwardAirFrame& frame)
 {
-    return check(frame.left_x) &&
-        check(frame.left_y) &&
-        check(frame.right_x) &&
+    return check(frame.right_x) &&
         check(frame.right_y);
 }
 
@@ -240,7 +238,7 @@ float read_stick(int stick, bool initial)
     return sign * calibrated(stick,
                              filters[stick].filter(read_adc(chan),
                                                    initial),
-                            initial);
+                             initial);
 }
 
 bool fill_frame(ForwardAirFrame& frame,
@@ -249,8 +247,6 @@ bool fill_frame(ForwardAirFrame& frame,
 {
     frame.magic = ForwardAirFrame::MAGIC_VALUE;
     frame.ticks = ticks;
-    frame.left_x = read_stick(0, initial);
-    frame.left_y = read_stick(1, initial);
     const auto right_pot = clamped_pos(read_adc(POT2_CHANNEL), true);
     // Map pot (0-1) to max_power (0.2-1.0)
     const float MIN_POWER = 0.2;

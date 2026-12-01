@@ -10,6 +10,8 @@ enum class Command
     Sound,
     Pwm,
     Battery,
+    NerfPosition,
+    NerfFire,   // no args
 };
 
 enum class SoundCommand
@@ -27,7 +29,8 @@ struct ForwardAirFrame
     // Version 2 was A5A7
     // Version 3 was A5A8
     // Version 4 was A5A9
-    static const uint16_t MAGIC_VALUE = 0xA5AA;
+    // Version 5 was A5AA
+    static const uint16_t MAGIC_VALUE = 0xA5AB;
 
     static const int SOUND_RANDOM = 0xFFFF;
     
@@ -35,10 +38,8 @@ struct ForwardAirFrame
     int64_t ticks;              // 2
 
     // Joysticks: (-1, 1)
-    float left_x = 0.0;         // 6
-    float left_y = 0.0;         // 8
-    float right_x = 0.0;        // 10
-    float right_y = 0.0;        // 12
+    float right_x = 0.0;
+    float right_y = 0.0;
 
     Command command = Command::None;
 
@@ -63,6 +64,13 @@ struct ForwardAirFrame
             /// FF: 256 Hz
             uint8_t frequency;
         } pwm;
+        struct
+        {
+            // X position (0-?)
+            uint8_t x;
+            // A position (degrees)
+            int32_t a;
+        } nerf_pos;
     } data;
 
     uint16_t crc;

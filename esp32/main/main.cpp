@@ -87,11 +87,17 @@ void app_main(void)
     int64_t good_frames = 0;
     int64_t last_track_requested = -1;
     float their_battery = 0.0;
+    int last_nerf_x = 0;
+    int nerf_x = 0;
+    int32_t last_nerf_a = 0;
+    int32_t nerf_a = 0;
 
     // Round trip delay in microseconds
     const int NOF_DELAY_SAMPLES = 10;
     int64_t delay_samples[NOF_DELAY_SAMPLES];
     int actual_delay_samples = 0;
+
+    const int NERF_X_SCALE = 10;
 
     display.clear();
     display.set_status("Ready");
@@ -110,6 +116,25 @@ void app_main(void)
             vTaskDelay(100 / portTICK_PERIOD_MS);
             continue;
         }
+        const auto left_x = read_stick(0, initial);
+        const auto left_y = read_stick(1, initial);
+        if (abs(left_x) > 0.1)
+        {
+            const int step = int(abs(left_x) * NERF_X_SCALE);
+            if (left_x < 0)
+                if (nerf_a > std::numeric_limits<int32_t>::min() + step)
+                    nerf_a -= step;
+                else
+                    printf("Nerf A reached minimum\n");
+            else
+                if (nerf_a < std::numeric_limits<int32_t>::min() - step)
+                    nerf_a += step;
+                else
+                    printf("Nerf A reached maximum\n");
+            printf("Nerf A %" PRIi32 "\n", nerf_a);
+        }
+                
+        
         initial = false;
 
         const auto my_battery = get_my_battery();
@@ -149,6 +174,17 @@ void app_main(void)
                     frame.command = Command::Sound;
                     frame.data.sound.sound_command = SoundCommand::ListMusic;
                     last_track_requested = good_frames;
+                }
+            }
+            else
+            {
+                if (last_nerf_x != nerf_x || last_nerf_a != nerf_a)
+                {
+                    frame.data.nerf_pos.x = nerf_x;
+                    frame.data.nerf_pos.a = -nerf_a;
+                    frame.command = Command::NerfPosition;
+                    last_nerf_x = nerf_x;
+                    last_nerf_a = nerf_a;
                 }
             }
         }
@@ -250,6 +286,8 @@ void app_main(void)
                     {
                     case Command::None:
                     case Command::Pwm:
+                    case Command::NerfPosition:
+                    case Command::NerfFire:
                         break;
 
                     case Command::Battery:
